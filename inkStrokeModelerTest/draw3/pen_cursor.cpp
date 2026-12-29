@@ -178,6 +178,7 @@ namespace draw3
 		uint64_t sequence = sequence_.load(std::memory_order_relaxed);
 		if ((sequence & 1u) != 0) ++sequence;
 		sequence_.store(sequence + 1, std::memory_order_release); // 奇数表示跨字段更新中。
+		std::atomic_thread_fence(std::memory_order_acq_rel);
 		x_.store(sample.x, std::memory_order_relaxed);
 		y_.store(sample.y, std::memory_order_relaxed);
 		qpc_.store(sample.qpc, std::memory_order_relaxed);
@@ -211,6 +212,7 @@ namespace draw3
 			candidate.valid = valid_.load(std::memory_order_relaxed) != 0;
 			candidate.inverted = inverted_.load(std::memory_order_relaxed) != 0;
 			candidate.inContact = inContact_.load(std::memory_order_relaxed) != 0;
+			std::atomic_thread_fence(std::memory_order_acquire);
 			const uint64_t sequenceAfter = sequence_.load(std::memory_order_acquire);
 			if (sequenceBefore == sequenceAfter && (sequenceAfter & 1u) == 0)
 			{
